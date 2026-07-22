@@ -2,54 +2,60 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>เกมผจญภัยเขาแดง (Mario Style)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Noto Sans Thai', sans-serif; background-color: #f0fdf4; margin: 0; overflow: hidden; touch-action: none; }
-        #gameCanvas { background: linear-gradient(to bottom, #60a5fa, #e0f2fe); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: block; width: 100%; max-width: 1000px; margin: 0 auto; }
-        .mario-btn { transition: all 0.1s; user-select: none; -webkit-user-select: none; }
+        body { font-family: 'Noto Sans Thai', sans-serif; margin: 0; padding: 0; overflow: hidden; touch-action: none; background-color: #e0f2fe; }
+        #gameCanvas { display: block; outline: none; }
+        .mario-btn { transition: all 0.1s; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .mario-btn:active { transform: scale(0.9); }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4">
+<body class="h-screen w-screen flex flex-col items-center bg-blue-50">
 
     <!-- หน้าเริ่มเกม -->
-    <div id="marioIntro" class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg w-full border-4 border-blue-100 relative overflow-hidden z-10">
-        <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-blue-400 to-emerald-400"></div>
-        <h1 class="text-4xl md:text-5xl font-black text-blue-600 mb-4 tracking-tight drop-shadow-sm">ตะลุยด่านเขาแดง</h1>
-        <p class="text-gray-600 mb-8 text-lg">โหม่งกล่องคำถาม ตอบให้ถูกเพื่อสะสมคะแนนและหัวใจ ระวังมอนสเตอร์และอย่าตกเหวนะ!</p>
-        
-        <div class="grid grid-cols-2 gap-4 text-sm text-gray-500 mb-8 bg-blue-50 p-4 rounded-xl">
-            <div class="flex flex-col items-center"><i data-lucide="arrow-left-right" class="w-8 h-8 text-blue-400 mb-2"></i><span>เดินซ้าย/ขวา</span></div>
-            <div class="flex flex-col items-center"><i data-lucide="arrow-up-circle" class="w-8 h-8 text-blue-400 mb-2"></i><span>กระโดด (กด 2 ครั้ง = กระโดดสูง)</span></div>
-        </div>
+    <div id="marioIntro" class="absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+        <div class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg w-full border-4 border-blue-100 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-blue-400 to-emerald-400"></div>
+            <h1 class="text-4xl md:text-5xl font-black text-blue-600 mb-4 tracking-tight drop-shadow-sm">ตะลุยด่านเขาแดง</h1>
+            <p class="text-gray-600 mb-8 text-lg">โหม่งกล่องคำถาม ตอบให้ถูกเพื่อสะสมคะแนน<br>(ถ้าตอบผิด ต้องเล่นจนกว่าจะตอบถูกนะ!)</p>
+            
+            <div class="grid grid-cols-2 gap-4 text-sm text-gray-500 mb-8 bg-blue-50 p-4 rounded-xl">
+                <div class="flex flex-col items-center"><i data-lucide="arrow-left-right" class="w-8 h-8 text-blue-400 mb-2"></i><span>เดินซ้าย/ขวา</span></div>
+                <div class="flex flex-col items-center"><i data-lucide="arrow-up-circle" class="w-8 h-8 text-blue-400 mb-2"></i><span>กระโดด (กด 2 ครั้ง = กระโดดสูง)</span></div>
+            </div>
 
-        <button onclick="startMarioGame()" class="w-full bg-blue-500 text-white text-2xl font-black py-4 rounded-2xl hover:bg-blue-600 hover:-translate-y-1 transition shadow-[0_4px_12px_rgba(59,130,246,0.4)]">
-            PLAY GAME
-        </button>
+            <button onclick="startMarioGame()" class="w-full bg-blue-500 text-white text-2xl font-black py-4 rounded-2xl hover:bg-blue-600 hover:-translate-y-1 transition shadow-[0_4px_12px_rgba(59,130,246,0.4)]">
+                PLAY GAME
+            </button>
+        </div>
     </div>
 
-    <!-- ส่วนของตัวเกม -->
-    <div id="marioGameWrapper" class="hidden w-full max-w-[1000px] relative">
+    <!-- ส่วนของตัวเกมแบบเต็มหน้าจอ -->
+    <div id="marioGameWrapper" class="hidden w-full h-full flex flex-col max-w-[1200px] mx-auto bg-gradient-to-b from-[#60a5fa] to-[#e0f2fe] relative shadow-2xl">
+        
         <!-- UI แสดงสถานะมุมซ้ายบน -->
-        <div class="absolute top-4 left-4 flex gap-4 z-10 bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-white/50 font-black text-lg">
+        <div class="absolute top-4 left-4 flex gap-4 z-10 bg-white/80 backdrop-blur px-4 py-2 rounded-full shadow-sm border border-white/50 font-black text-sm md:text-lg">
             <div class="flex items-center gap-1 text-red-500"><i data-lucide="heart" class="w-5 h-5 fill-current"></i> <span id="uiHearts">3</span></div>
             <div class="flex items-center gap-1 text-blue-600"><i data-lucide="star" class="w-5 h-5 fill-current"></i> <span id="uiScore">0</span></div>
             <div class="flex items-center gap-1 text-amber-500"><i data-lucide="help-circle" class="w-5 h-5 fill-current"></i> <span id="uiQuestions">0/10</span></div>
         </div>
 
-        <canvas id="gameCanvas" height="400"></canvas>
+        <!-- พื้นที่ Canvas สำหรับวาดเกม -->
+        <div id="canvasContainer" class="flex-grow w-full relative overflow-hidden">
+            <canvas id="gameCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+        </div>
 
-        <!-- ปุ่มคุมบนมือถือ -->
-        <div id="marioControls" class="flex justify-between items-end mt-4 px-2 md:hidden w-full h-24">
-            <div class="flex gap-2 h-full">
-                <button id="btnLeft" class="mario-btn bg-gray-200/80 active:bg-blue-200 backdrop-blur w-20 h-full rounded-2xl flex items-center justify-center shadow-lg"><i data-lucide="arrow-left" class="w-10 h-10 text-gray-700"></i></button>
-                <button id="btnRight" class="mario-btn bg-gray-200/80 active:bg-blue-200 backdrop-blur w-20 h-full rounded-2xl flex items-center justify-center shadow-lg"><i data-lucide="arrow-right" class="w-10 h-10 text-gray-700"></i></button>
+        <!-- ปุ่มคุมบนมือถือ (ติดขอบล่าง) -->
+        <div id="marioControls" class="flex justify-between items-center px-4 md:px-8 pb-6 pt-4 shrink-0 bg-white shadow-[0_-10px_20px_rgba(0,0,0,0.1)] z-20 border-t-2 border-gray-100">
+            <div class="flex gap-3 md:gap-6">
+                <button id="btnLeft" class="mario-btn bg-gray-100 active:bg-blue-200 w-20 h-20 md:w-24 md:h-24 rounded-2xl flex items-center justify-center border-b-4 border-gray-300 active:border-b-0 active:translate-y-1"><i data-lucide="arrow-left" class="w-10 h-10 md:w-12 md:h-12 text-gray-700"></i></button>
+                <button id="btnRight" class="mario-btn bg-gray-100 active:bg-blue-200 w-20 h-20 md:w-24 md:h-24 rounded-2xl flex items-center justify-center border-b-4 border-gray-300 active:border-b-0 active:translate-y-1"><i data-lucide="arrow-right" class="w-10 h-10 md:w-12 md:h-12 text-gray-700"></i></button>
             </div>
-            <button id="btnJump" class="mario-btn bg-blue-500/80 active:bg-blue-600 backdrop-blur w-24 h-full rounded-2xl flex items-center justify-center shadow-[0_4px_15px_rgba(59,130,246,0.4)]"><i data-lucide="arrow-up" class="w-12 h-12 text-white"></i></button>
+            <button id="btnJump" class="mario-btn bg-blue-500 active:bg-blue-600 w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center border-b-8 border-blue-700 active:border-b-0 active:translate-y-2 shadow-lg"><i data-lucide="arrow-up" class="w-12 h-12 md:w-14 md:h-14 text-white"></i></button>
         </div>
     </div>
 
@@ -60,7 +66,7 @@
             <h2 id="mQuestionText" class="text-2xl md:text-3xl font-bold text-gray-800 mb-8 mt-6 text-center leading-relaxed">คำถาม?</h2>
             
             <div id="mOptions" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- ปุ่มตัวเลือกจะถูกแทรกที่นี่ -->
+                <!-- ปุ่มตัวเลือก (จะสุ่มตำแหน่ง) -->
             </div>
 
             <div id="mExplanationArea" class="hidden text-center">
@@ -72,24 +78,26 @@
     </div>
 
     <!-- หน้าสรุปผลเกม -->
-    <div id="marioResult" class="hidden bg-white p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg w-full border-4 border-blue-100 z-10">
-        <h1 id="resultTitle" class="text-4xl md:text-5xl font-black tracking-tight mb-3">จบเกม!</h1>
-        <p class="text-gray-500 text-lg mb-8">นี่คือผลงานการผจญภัยของคุณ</p>
-        
-        <div class="grid grid-cols-2 gap-4 mb-8">
-            <div class="bg-red-50 p-6 rounded-2xl border-2 border-red-100">
-                <i data-lucide="heart" class="w-10 h-10 text-red-500 fill-current mx-auto mb-2"></i>
-                <div class="text-sm text-red-600 font-bold mb-1">หัวใจเหลือ</div>
-                <div class="text-4xl font-black text-red-700" id="resultHearts">0</div>
+    <div id="marioResult" class="hidden absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+        <div class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg w-full border-4 border-blue-100">
+            <h1 id="resultTitle" class="text-4xl md:text-5xl font-black tracking-tight mb-3">จบเกม!</h1>
+            <p class="text-gray-500 text-lg mb-8">เยี่ยมมาก! คุณฝ่าด่านจนถึงเส้นชัยแล้ว</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-red-50 p-6 rounded-2xl border-2 border-red-100">
+                    <i data-lucide="heart" class="w-10 h-10 text-red-500 fill-current mx-auto mb-2"></i>
+                    <div class="text-sm text-red-600 font-bold mb-1">หัวใจเหลือ</div>
+                    <div class="text-4xl font-black text-red-700" id="resultHearts">0</div>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100">
+                    <i data-lucide="star" class="w-10 h-10 text-blue-500 fill-current mx-auto mb-2"></i>
+                    <div class="text-sm text-blue-600 font-bold mb-1">คะแนนที่ได้</div>
+                    <div class="text-4xl font-black text-blue-700" id="resultScore">0</div>
+                </div>
             </div>
-            <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100">
-                <i data-lucide="star" class="w-10 h-10 text-blue-500 fill-current mx-auto mb-2"></i>
-                <div class="text-sm text-blue-600 font-bold mb-1">คะแนนที่ได้</div>
-                <div class="text-4xl font-black text-blue-700" id="resultScore">0</div>
-            </div>
+            
+            <button onclick="location.reload()" class="w-full bg-gray-800 text-white text-xl font-bold py-4 rounded-2xl hover:bg-gray-900 transition">เล่นใหม่อีกครั้ง</button>
         </div>
-        
-        <button onclick="location.reload()" class="w-full bg-gray-800 text-white text-xl font-bold py-4 rounded-2xl hover:bg-gray-900 transition">เล่นใหม่อีกครั้ง</button>
     </div>
 
     <script>
@@ -139,12 +147,25 @@
             { q: "ทัพอยุธยาตีเมืองสงขลาแตกด้วยวิธีใดเป็นหลัก?", options: ["ใช้ปืนใหญ่ยิงกำแพง", "ขุดอุโมงค์ใต้ดิน", "ติดสินบนทหารรักษาป้อม", "ล้อมเมืองจนขาดเสบียง"], ans: 2, exp: "ทัพอยุธยาใช้กลยุทธ์เกลี้ยกล่อมและติดสินบนทหารรักษาป้อม ทำให้สามารถบุกเข้าโจมตีและเผาเมืองจนวอดวายได้สำเร็จ" }
         ];
 
+        function resizeCanvas() {
+            const container = document.getElementById('canvasContainer');
+            if(container) {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (mState === 'PLAYING' || mState === 'PAUSED') resizeCanvas();
+        });
+
         function initMap() {
             platforms = []; boxes = []; enemies = []; clouds = [];
             availableQuestions = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
             nextMapX = 0; goalSpawned = false; goal = { x: -1000, y: 0, w: 0, h: 0 };
             
-            platforms.push({x: 0, y: 350, w: 1000, h: 200});
+            // h: 1000 ทำให้พื้นดินวาดลงไปลึกๆ รองรับหน้าจอมือถือแนวยาว
+            platforms.push({x: 0, y: 350, w: 1000, h: 1000});
             nextMapX = 1000;
             
             for(let i=0; i<30; i++) { clouds.push({x: Math.random()*5000, y: Math.random()*150+20, w: Math.random()*60+60, speed: Math.random()*0.2+0.1}); }
@@ -156,7 +177,7 @@
             let startX = nextMapX + 150; 
             
             if (availableQuestions.length === 0 && !goalSpawned) {
-                platforms.push({x: startX, y: 350, w: 2500, h: 200}); 
+                platforms.push({x: startX, y: 350, w: 2500, h: 1000}); 
                 goal = { x: startX + 800, y: 100, w: 100, h: 250 };
                 goalSpawned = true;
                 nextMapX = startX + 2500;
@@ -164,20 +185,20 @@
             }
             
             if (goalSpawned) {
-                platforms.push({x: startX, y: 350, w: 2000, h: 200});
+                platforms.push({x: startX, y: 350, w: 2000, h: 1000});
                 nextMapX = startX + 2000;
                 return;
             }
             
             let type = Math.floor(Math.random() * 3);
             if (type === 0) {
-                platforms.push({x: startX, y: 350, w: 1000, h: 200});
+                platforms.push({x: startX, y: 350, w: 1000, h: 1000});
                 platforms.push({x: startX + 300, y: 220, w: 150, h: 30}); 
                 boxes.push({x: startX + 350, y: 120, w: 46, h: 46, used: false, bounceY: 0});
                 enemies.push({x: startX + 500, y: 306, w: 44, h: 44, vx: 2, minX: startX + 400, maxX: startX + 800});
                 nextMapX = startX + 1000;
             } else if (type === 1) {
-                platforms.push({x: startX, y: 350, w: 1200, h: 200});
+                platforms.push({x: startX, y: 350, w: 1200, h: 1000});
                 platforms.push({x: startX + 250, y: 240, w: 120, h: 30});
                 platforms.push({x: startX + 600, y: 180, w: 120, h: 30});
                 boxes.push({x: startX + 280, y: 140, w: 46, h: 46, used: false, bounceY: 0});
@@ -185,7 +206,7 @@
                 enemies.push({x: startX + 400, y: 306, w: 44, h: 44, vx: -1.5, minX: startX + 100, maxX: startX + 800});
                 nextMapX = startX + 1200;
             } else {
-                platforms.push({x: startX, y: 350, w: 900, h: 200});
+                platforms.push({x: startX, y: 350, w: 900, h: 1000});
                 platforms.push({x: startX + 350, y: 200, w: 200, h: 30});
                 boxes.push({x: startX + 425, y: 100, w: 46, h: 46, used: false, bounceY: 0});
                 enemies.push({x: startX + 200, y: 306, w: 44, h: 44, vx: 1.5, minX: startX + 100, maxX: startX + 350});
@@ -199,7 +220,7 @@
             document.getElementById('marioResult').classList.add('hidden'); 
             document.getElementById('marioGameWrapper').classList.remove('hidden');
             
-            canvas.width = document.getElementById('marioGameWrapper').clientWidth; 
+            resizeCanvas();
             
             player = { x: 50, y: 200, w: 44, h: 44, vx: 0, vy: 0, speed: 5.5, jumpPower: JUMP_POWER, grounded: false, hearts: 3, score: 0, invincibleTimer: 0, faceRight: true, jumpsUsed: 0, maxJumps: 2 };
             jumpRequested = false; jumpEffects = []; jumpPressStartTime = 0; jumpHoldBoostApplied = false;
@@ -233,7 +254,8 @@
 
             player.x += player.vx;
             
-            if(player.y > 600) { 
+            // ตายถ้าตกเหว (ปรับให้ต่ำลงเพื่อให้รองรับความสูงมือถือ)
+            if(player.y > 1500) { 
                 player.hearts--; updateUI();
                 if(player.hearts <= 0) { checkGameOver(); } 
                 else {
@@ -306,6 +328,9 @@
             if (goalSpawned && AABB(player, goal)) { mState = 'CLEAR'; showGameResult("จบการผจญภัย!", "text-blue-600"); }
 
             camera.x = player.x - canvas.width / 2.5; if (camera.x < 0) camera.x = 0;
+            // คำนวณแกน Y ให้พื้นเกมอยู่สูงจากขอบล่าง Canvas เสมอ (ประมาณ 180px)
+            camera.y = 350 - (canvas.height - 180);
+            
             clouds.forEach(c => { c.x -= c.speed; if(c.x + c.w < camera.x) c.x = camera.x + canvas.width + Math.random()*500; });
         }
 
@@ -317,39 +342,43 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
             ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-            clouds.forEach(c => { ctx.beginPath(); ctx.arc(c.x - camera.x, c.y, c.w/2, 0, Math.PI*2); ctx.arc(c.x - camera.x + c.w*0.4, c.y-c.w*0.2, c.w/2.5, 0, Math.PI*2); ctx.arc(c.x - camera.x + c.w*0.8, c.y, c.w/2.2, 0, Math.PI*2); ctx.fill(); });
+            clouds.forEach(c => { 
+                ctx.beginPath(); ctx.arc(c.x - camera.x, c.y - camera.y, c.w/2, 0, Math.PI*2); 
+                ctx.arc(c.x - camera.x + c.w*0.4, c.y - camera.y - c.w*0.2, c.w/2.5, 0, Math.PI*2); 
+                ctx.arc(c.x - camera.x + c.w*0.8, c.y - camera.y, c.w/2.2, 0, Math.PI*2); ctx.fill(); 
+            });
 
             if (goalSpawned) {
-                ctx.fillStyle = '#fbcfe8'; ctx.roundRectCustom(goal.x - camera.x, goal.y, goal.w, goal.h, 40);
-                ctx.fillStyle = '#fce7f3'; ctx.roundRectCustom(goal.x - camera.x + 10, goal.y + 10, goal.w - 20, goal.h - 20, 30);
-                ctx.fillStyle = '#be185d'; ctx.font = "900 24px Noto Sans Thai"; ctx.textAlign = "center"; ctx.fillText("เส้นชัย", goal.x - camera.x + goal.w/2, goal.y - 15);
+                ctx.fillStyle = '#fbcfe8'; ctx.roundRectCustom(goal.x - camera.x, goal.y - camera.y, goal.w, goal.h, 40);
+                ctx.fillStyle = '#fce7f3'; ctx.roundRectCustom(goal.x - camera.x + 10, goal.y - camera.y + 10, goal.w - 20, goal.h - 20, 30);
+                ctx.fillStyle = '#be185d'; ctx.font = "900 24px Noto Sans Thai"; ctx.textAlign = "center"; ctx.fillText("เส้นชัย", goal.x - camera.x + goal.w/2, goal.y - camera.y - 15);
             }
 
             platforms.forEach(p => {
-                ctx.fillStyle = '#d97706'; ctx.roundRectCustom(p.x - camera.x, p.y + 15, p.w, p.h - 15, 12); 
-                ctx.fillStyle = '#4ade80'; ctx.roundRectCustom(p.x - camera.x, p.y, p.w, 20, 12); 
+                ctx.fillStyle = '#d97706'; ctx.roundRectCustom(p.x - camera.x, p.y - camera.y + 15, p.w, p.h - 15, 12); 
+                ctx.fillStyle = '#4ade80'; ctx.roundRectCustom(p.x - camera.x, p.y - camera.y, p.w, 20, 12); 
             });
 
             ctx.font = "900 28px Nunito"; ctx.textAlign = "center";
             boxes.forEach(b => {
-                let by = b.y - b.bounceY;
+                let by = b.y - b.bounceY - camera.y;
                 ctx.fillStyle = b.used ? '#e7e5e4' : '#fde047'; ctx.roundRectCustom(b.x - camera.x, by, b.w, b.h, 12);
                 ctx.fillStyle = b.used ? '#d6d3d1' : '#fef08a'; ctx.roundRectCustom(b.x - camera.x + 4, by + 4, b.w - 8, b.h - 8, 8); 
                 ctx.fillStyle = b.used ? '#a8a29e' : '#ca8a04'; ctx.fillText("?", b.x - camera.x + b.w/2, by + 32);
             });
 
             enemies.forEach(e => { 
+                let ex = e.x - camera.x; let ey = e.y + (e.vx > 0 && Math.floor(Date.now()/150)%2===0 ? -2 : 0) - camera.y;
                 ctx.fillStyle = '#fb7185';
-                ctx.roundRectCustom(e.x - camera.x, e.y + (e.vx > 0 && Math.floor(Date.now()/150)%2===0 ? -2 : 0), e.w, e.h, [22, 22, 10, 10]); 
+                ctx.roundRectCustom(ex, ey, e.w, e.h, [22, 22, 10, 10]); 
                 ctx.fillStyle = '#881337'; 
-                let ex = e.x - camera.x; let ey = e.y + (e.vx > 0 && Math.floor(Date.now()/150)%2===0 ? -2 : 0);
                 ctx.fillRect(ex + 10 + (e.vx>0?4:0), ey + 18, 6, 6); ctx.fillRect(ex + 24 + (e.vx>0?4:0), ey + 18, 6, 6);
                 ctx.beginPath(); ctx.moveTo(ex + 8 + (e.vx>0?4:0), ey + 12); ctx.lineTo(ex + 18 + (e.vx>0?4:0), ey + 16); ctx.lineWidth = 3; ctx.strokeStyle = '#881337'; ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(ex + 30 + (e.vx>0?4:0), ey + 12); ctx.lineTo(ex + 20 + (e.vx>0?4:0), ey + 16); ctx.stroke();
             });
 
             if (player.invincibleTimer === 0 || Math.floor(Date.now() / 100) % 2 === 0) {
-                let px = player.x - camera.x; let py = player.y;
+                let px = player.x - camera.x; let py = player.y - camera.y;
                 
                 ctx.fillStyle = '#60a5fa'; ctx.roundRectCustom(px, py, player.w, player.h, 16);
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.roundRectCustom(px + 4, py + 4, player.w - 16, 12, 6);
@@ -372,7 +401,7 @@
 
             jumpEffects.forEach(fx => {
                 ctx.globalAlpha = Math.max(fx.life / 24, 0); ctx.fillStyle = '#fde047';
-                ctx.beginPath(); ctx.arc(fx.x - camera.x, fx.y, fx.r, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+                ctx.beginPath(); ctx.arc(fx.x - camera.x, fx.y - camera.y, fx.r, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
             });
         }
 
@@ -381,8 +410,13 @@
             let q = mQuestions[idx];
             
             document.getElementById('mQuestionText').innerText = q.q;
-            document.getElementById('mOptions').innerHTML = q.options.map((opt, i) => 
-                `<button onclick="answerMarioQuiz(${i})" class="w-full bg-white border-2 border-yellow-200 p-4 md:p-5 rounded-2xl text-gray-700 font-bold hover:bg-yellow-50 hover:border-yellow-400 hover:-translate-y-1 transition text-left text-lg shadow-sm">${opt}</button>`
+            
+            // สร้าง Array ตัวเลือกแล้วสุ่มตำแหน่ง (Shuffle)
+            let opts = q.options.map((opt, i) => ({ text: opt, isCorrect: (i === q.ans) }));
+            opts.sort(() => Math.random() - 0.5);
+            
+            document.getElementById('mOptions').innerHTML = opts.map((opt) => 
+                `<button onclick="answerMarioQuiz(${opt.isCorrect})" class="w-full bg-white border-2 border-yellow-200 p-4 md:p-5 rounded-2xl text-gray-700 font-bold hover:bg-yellow-50 hover:border-yellow-400 hover:-translate-y-1 transition text-left text-lg shadow-sm">${opt.text}</button>`
             ).join('');
             
             document.getElementById('mExplanationArea').classList.add('hidden'); 
@@ -390,15 +424,18 @@
             document.getElementById('marioQuizModal').classList.remove('hidden');
         }
 
-        function answerMarioQuiz(ansIdx) {
-            let q = mQuestions[currentBoxIndex]; let statusEl = document.getElementById('mResultStatus');
+        function answerMarioQuiz(isCorrect) {
+            let q = mQuestions[currentBoxIndex]; 
+            let statusEl = document.getElementById('mResultStatus');
             
-            if(ansIdx === q.ans) {
+            if(isCorrect) {
                 player.score++; player.hearts++; 
                 statusEl.innerHTML = `<span class="text-green-500 flex justify-center items-center gap-2"><i data-lucide="check-circle" class="w-8 h-8"></i> ถูกต้อง! (+1 หัวใจ, +1 คะแนน)</span>`;
             } else {
                 player.score--; 
-                statusEl.innerHTML = `<span class="text-red-500 flex justify-center items-center gap-2"><i data-lucide="x-circle" class="w-8 h-8"></i> ผิดครับ! (-1 คะแนน)</span>`;
+                // ถ้าตอบผิด ให้ยัดคำถามข้อนี้กลับเข้ากองสุ่มใหม่ จะได้โดนถามอีกจนกว่าจะถูก
+                availableQuestions.push(currentBoxIndex); 
+                statusEl.innerHTML = `<span class="text-red-500 flex justify-center items-center gap-2"><i data-lucide="x-circle" class="w-8 h-8"></i> ผิดครับ! ข้อนี้จะกลับมาถามใหม่นะ</span>`;
             }
             updateUI(); lucide.createIcons();
             document.getElementById('mOptions').classList.add('hidden'); 
@@ -412,7 +449,6 @@
 
         function showGameResult(title, colorClass) {
             gameRunning = false; 
-            document.getElementById('marioGameWrapper').classList.add('hidden'); 
             document.getElementById('marioResult').classList.remove('hidden');
             document.getElementById('resultTitle').className = `text-4xl md:text-5xl font-black tracking-tight mb-3 ${colorClass}`; 
             document.getElementById('resultTitle').innerText = title;
@@ -443,11 +479,6 @@
         btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); if(mState === 'PLAYING') { keys.up = true; jumpRequested = true; jumpPressStartTime = Date.now(); jumpHoldBoostApplied = false; } });
         btnJump.addEventListener('touchend', (e) => { e.preventDefault(); keys.up = false; });
         
-        window.addEventListener('resize', () => {
-            if (mState === 'PLAYING') {
-                canvas.width = document.getElementById('marioGameWrapper').clientWidth;
-            }
-        });
     </script>
 </body>
 </html>
